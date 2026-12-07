@@ -12,15 +12,15 @@ static bool start_pending;
 
 static void LinearActuator_OutputsOff(void)
 {
-  HAL_GPIO_WritePin(in1_linear_1_GPIO_Port, in1_linear_1_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(in2_linear_1_GPIO_Port, in2_linear_1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(linear_1_in1_GPIO_Port, linear_1_in1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(linear_1_in2_GPIO_Port, linear_1_in2_Pin, GPIO_PIN_RESET);
 }
 
 static void LinearActuator_OutputsOn(uint32_t now)
 {
   /* Both outputs were LOW before selecting either direction. */
-  HAL_GPIO_WritePin(state == LINEAR_ACTUATOR_EXTENDING ? in1_linear_1_GPIO_Port : in2_linear_1_GPIO_Port,
-                    state == LINEAR_ACTUATOR_EXTENDING ? in1_linear_1_Pin : in2_linear_1_Pin,
+  HAL_GPIO_WritePin(state == LINEAR_ACTUATOR_EXTENDING ? linear_1_in1_GPIO_Port : linear_1_in2_GPIO_Port,
+                    state == LINEAR_ACTUATOR_EXTENDING ? linear_1_in1_Pin : linear_1_in2_Pin,
                     GPIO_PIN_SET);
   started_at = now;
   start_pending = false;

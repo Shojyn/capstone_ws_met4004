@@ -8,20 +8,20 @@
 #include "actuators/linear_actuator_controller.h"
 #include "actuators/linear_actuator_manual_control.h"
 
-GPIO_TypeDef test_gpiof = {0U};
+GPIO_TypeDef test_gpiog = {0U};
 static GPIO_PinState in1;
 static GPIO_PinState in2;
 
 void HAL_GPIO_WritePin(GPIO_TypeDef *port, uint16_t pin, GPIO_PinState state)
 {
-  assert(port == &test_gpiof);
-  if (pin == in1_linear_1_Pin)
+  assert(port == &test_gpiog);
+  if (pin == linear_1_in1_Pin)
   {
     in1 = state;
   }
   else
   {
-    assert(pin == in2_linear_1_Pin);
+    assert(pin == linear_1_in2_Pin);
     in2 = state;
   }
   assert(!(in1 == GPIO_PIN_SET && in2 == GPIO_PIN_SET));

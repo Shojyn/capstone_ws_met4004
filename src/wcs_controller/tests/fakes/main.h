@@ -27,6 +27,7 @@ typedef enum
 
 extern GPIO_TypeDef test_gpioe;
 extern GPIO_TypeDef test_gpiof;
+extern GPIO_TypeDef test_gpiog;
 extern GPIO_TypeDef test_gpioa;
 extern TIM_HandleTypeDef htim3;
 
@@ -37,10 +38,10 @@ extern TIM_HandleTypeDef htim3;
 #define valve_2_Pin (1U << 3)
 #define valve_3_Pin (1U << 4)
 
-#define in1_linear_1_GPIO_Port (&test_gpiof)
-#define in2_linear_1_GPIO_Port (&test_gpiof)
-#define in1_linear_1_Pin (1U << 2)
-#define in2_linear_1_Pin (1U << 3)
+#define linear_1_in1_GPIO_Port (&test_gpiog)
+#define linear_1_in2_GPIO_Port (&test_gpiog)
+#define linear_1_in1_Pin (1U << 9)
+#define linear_1_in2_Pin (1U << 12)
 
 #define stepper_dir_GPIO_Port (&test_gpioa)
 #define stepper_dir_Pin (1U << 5)
