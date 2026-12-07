@@ -1,7 +1,7 @@
 #include "actuators/stepper_controller.h"
 #include "main.h"
 
-extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim4;
 
 #define STEPPER_PULSES_PER_REVOLUTION 6400U
 #define STEPPER_MOVES_PER_REVOLUTION 7U
@@ -55,8 +55,8 @@ bool Stepper_Start(StepperDirection direction)
   pulse_count = 0U;
   target_pulses = move_pulses;
   busy = true;
-  __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC1);
-  if (HAL_TIM_PWM_Start_IT(&htim3, TIM_CHANNEL_1) != HAL_OK)
+  __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_CC2);
+  if (HAL_TIM_PWM_Start_IT(&htim4, TIM_CHANNEL_2) != HAL_OK)
   {
     busy = false;
     return false;
@@ -75,7 +75,7 @@ void Stepper_OnPwmPulse(void)
   ++pulse_count;
   if (pulse_count >= target_pulses)
   {
-    (void)HAL_TIM_PWM_Stop_IT(&htim3, TIM_CHANNEL_1);
+    (void)HAL_TIM_PWM_Stop_IT(&htim4, TIM_CHANNEL_2);
     busy = false;
   }
 }

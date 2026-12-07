@@ -5,10 +5,10 @@
 
 typedef struct
 {
-  bool candidate;
+  volatile bool candidate;
   bool stable;
-  uint32_t changed_at;
-  bool pending;
+  volatile uint32_t changed_at;
+  volatile bool pending;
 } StepperButton;
 
 static StepperButton clockwise_button;
@@ -23,17 +23,24 @@ static void StepperButton_Init(StepperButton *button, bool input_high, uint32_t 
   button->pending = true;
 }
 
-static bool StepperButton_Update(StepperButton *button, bool input_high, uint32_t now)
+static void StepperButton_OnEdge(StepperButton *button, bool input_high, uint32_t now)
 {
-  if (input_high != button->candidate)
-  {
-    button->candidate = input_high;
-    button->changed_at = now;
-    button->pending = true;
-    return false;
-  }
+  button->candidate = input_high;
+  button->changed_at = now;
+  button->pending = true;
+}
+
+static bool StepperButton_Service(StepperButton *button, bool input_high, uint32_t now)
+{
   if (!button->pending || (uint32_t)(now - button->changed_at) < STEPPER_BUTTON_DEBOUNCE_MS)
   {
+    return false;
+  }
+
+  /* Restart the debounce window if another edge arrived while servicing. */
+  if (input_high != button->candidate)
+  {
+    StepperButton_OnEdge(button, input_high, now);
     return false;
   }
 
@@ -53,11 +60,17 @@ void StepperButtonControl_Init(bool clockwise_high, bool counter_clockwise_high,
   StepperButton_Init(&counter_clockwise_button, counter_clockwise_high, now);
 }
 
+void StepperButtonControl_OnEdge(bool clockwise, bool input_high, uint32_t now)
+{
+  StepperButton_OnEdge(clockwise ? &clockwise_button : &counter_clockwise_button,
+                       input_high, now);
+}
+
 void StepperButtonControl_Update(bool clockwise_high, bool counter_clockwise_high, uint32_t now)
 {
-  bool clockwise_pressed = StepperButton_Update(&clockwise_button, clockwise_high, now);
-  bool counter_clockwise_pressed = StepperButton_Update(&counter_clockwise_button,
-                                                        counter_clockwise_high, now);
+  bool clockwise_pressed = StepperButton_Service(&clockwise_button, clockwise_high, now);
+  bool counter_clockwise_pressed = StepperButton_Service(&counter_clockwise_button,
+                                                         counter_clockwise_high, now);
   if (clockwise_high && counter_clockwise_high)
   {
     return;

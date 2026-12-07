@@ -28,8 +28,8 @@ typedef enum
 extern GPIO_TypeDef test_gpioe;
 extern GPIO_TypeDef test_gpiof;
 extern GPIO_TypeDef test_gpiog;
-extern GPIO_TypeDef test_gpioa;
-extern TIM_HandleTypeDef htim3;
+extern GPIO_TypeDef test_gpioc;
+extern TIM_HandleTypeDef htim4;
 
 #define valve_1_GPIO_Port (&test_gpioe)
 #define valve_2_GPIO_Port (&test_gpioe)
@@ -43,11 +43,11 @@ extern TIM_HandleTypeDef htim3;
 #define linear_1_in1_Pin (1U << 9)
 #define linear_1_in2_Pin (1U << 12)
 
-#define stepper_dir_GPIO_Port (&test_gpioa)
-#define stepper_dir_Pin (1U << 5)
-#define TIM3 (3U)
-#define TIM_CHANNEL_1 (1U)
-#define TIM_FLAG_CC1 (1U)
+#define stepper_dir_GPIO_Port (&test_gpioc)
+#define stepper_dir_Pin (1U << 13)
+#define TIM4 (4U)
+#define TIM_CHANNEL_2 (2U)
+#define TIM_FLAG_CC2 (2U)
 
 void HAL_GPIO_WritePin(GPIO_TypeDef *port, uint16_t pin, GPIO_PinState state);
 HAL_StatusTypeDef HAL_TIM_PWM_Start_IT(TIM_HandleTypeDef *timer, uint32_t channel);

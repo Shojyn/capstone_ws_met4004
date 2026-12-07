@@ -127,7 +127,7 @@ __attribute__((used)) const char fw_version_banner[] =
 
 void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
 {
-  if (htim == &htim3)
+  if (htim == &htim4)
   {
     Stepper_OnPwmPulse();
   }
@@ -137,6 +137,20 @@ void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
  * writes belong here: each edge simply restarts the debounce interval. */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
+  if (GPIO_Pin == stepper_cw_Pin)
+  {
+    StepperButtonControl_OnEdge(true,
+                                HAL_GPIO_ReadPin(stepper_cw_GPIO_Port, stepper_cw_Pin) == GPIO_PIN_SET,
+                                HAL_GetTick());
+    return;
+  }
+  if (GPIO_Pin == stepper_ccw_Pin)
+  {
+    StepperButtonControl_OnEdge(false,
+                                HAL_GPIO_ReadPin(stepper_ccw_GPIO_Port, stepper_ccw_Pin) == GPIO_PIN_SET,
+                                HAL_GetTick());
+    return;
+  }
   if (GPIO_Pin == btn_linear_1_Pin)
   {
     LinearActuatorManual_OnEdge(HAL_GPIO_ReadPin(btn_linear_1_GPIO_Port, btn_linear_1_Pin) == GPIO_PIN_SET,
@@ -298,9 +312,12 @@ int main(void)
     LinearActuatorManual_Update(HAL_GPIO_ReadPin(btn_linear_1_GPIO_Port, btn_linear_1_Pin) == GPIO_PIN_SET,
                                 HAL_GetTick(), __HAL_GPIO_EXTI_GET_IT(btn_linear_1_Pin) != RESET);
     __set_PRIMASK(interrupt_state);
+    interrupt_state = __get_PRIMASK();
+    __disable_irq();
     StepperButtonControl_Update(HAL_GPIO_ReadPin(stepper_cw_GPIO_Port, stepper_cw_Pin) == GPIO_PIN_SET,
                                 HAL_GPIO_ReadPin(stepper_ccw_GPIO_Port, stepper_ccw_Pin) == GPIO_PIN_SET,
                                 HAL_GetTick());
+    __set_PRIMASK(interrupt_state);
     /* End a valve lockout before accepting a new button press at its boundary. */
     Valve_Update(now);
     if (Valve_GetActiveValve() == VALVE_1 &&
